@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Robust Breusch-Pagan and Koenker tests for heteroscedasticity</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Robust Breusch-Pagan and Koenker tests for
+heteroscedasticity</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(betascoreBP)</span></code></pre></div>
+<div id="the-problem" class="section level2">
+<h2>The problem</h2>
+<p>The Breusch-Pagan test and its studentized version due to Koenker are
+among the most widely used diagnostics in applied econometrics. Both are
+built on the least squares residuals, and a few outlying observations
+can therefore lead to a spurious rejection of homoscedasticity, or hide
+the heteroscedasticity that is really there.</p>
+<p>This package replaces the least squares estimator by the restricted
+minimum density power divergence estimator, which downweights the
+observations with large residuals. A tuning parameter <span class="math inline">\(\beta \ge 0\)</span> controls the downweighting.
+The value <span class="math inline">\(\beta = 0\)</span> gives back the
+classical tests, and robustness increases with <span class="math inline">\(\beta\)</span>, at the price of a moderate loss of
+efficiency under normal errors.</p>
+</div>
+<div id="three-test-statistics" class="section level2">
+<h2>Three test-statistics</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Function argument</th>
+<th>Statistic</th>
+<th>Asymptotic chi-square under</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&quot;breusch-pagan&quot;</code></td>
+<td><span class="math inline">\(R_{n,\beta}\)</span></td>
+<td>normal errors</td>
+</tr>
+<tr class="even">
+<td><code>&quot;koenker&quot;</code></td>
+<td><span class="math inline">\(Q_n\)</span></td>
+<td>symmetric errors</td>
+</tr>
+<tr class="odd">
+<td><code>&quot;orthogonalized&quot;</code></td>
+<td><span class="math inline">\(Q_n^{\circ}\)</span></td>
+<td>a general error distribution</td>
+</tr>
+</tbody>
+</table>
+<p>The orthogonalized statistic is the default. It corrects the first
+order effect of the estimation of the regression coefficients, and it is
+the only one of the three whose size stays close to the nominal level
+under normal, contaminated and asymmetric errors.</p>
+</div>
+<div id="the-housing-price-data" class="section level2">
+<h2>The Housing Price Data</h2>
+<p>The example is the Housing Price Data of Wooldridge, Example 8.4,
+with the price of a house explained by the number of bedrooms, the size
+of the lot and the size of the house.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;hprice1&quot;</span>, <span class="at">package =</span> <span class="st">&quot;wooldridge&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(price <span class="sc">~</span> bdrms <span class="sc">+</span> lotsize <span class="sc">+</span> sqrft, <span class="at">data =</span> hprice1)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">fitted</span>(fit), <span class="fu">residuals</span>(fit), <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">col =</span> <span class="st">&quot;grey40&quot;</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Fitted values&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Residuals&quot;</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" style="display: block; margin: auto;" /></p>
+<p>Three observations stand out, the ones numbered 42, 73 and 76 in the
+data set.</p>
+<div id="the-classical-tests" class="section level3">
+<h3>The classical tests</h3>
+<p>With <code>beta = 0</code> the package returns the classical
+statistics, which reject homoscedasticity very clearly.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">bstest</span>(price <span class="sc">~</span> bdrms <span class="sc">+</span> lotsize <span class="sc">+</span> sqrft, <span class="at">data =</span> hprice1, <span class="at">beta =</span> <span class="dv">0</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;  Orthogonalized Koenker beta-score test for heteroscedasticity (beta =</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;  0)</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; data:  price ~ bdrms + lotsize + sqrft</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; Qo = 14.092, df = 3, p-value = 0.002782</span></span></code></pre></div>
+<p>The three statistics are available together in the component
+<code>statistics</code>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">bstest</span>(price <span class="sc">~</span> bdrms <span class="sc">+</span> lotsize <span class="sc">+</span> sqrft, <span class="at">data =</span> hprice1, <span class="at">beta =</span> <span class="dv">0</span>)<span class="sc">$</span>statistics</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt;        R        Q      Q.o </span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; 30.02273 14.09239 14.09239</span></span></code></pre></div>
+</div>
+<div id="the-robust-tests" class="section level3">
+<h3>The robust tests</h3>
+<p>With <code>beta = 0.3</code> the decision is the opposite, and no
+observation has been deleted.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">bstest</span>(price <span class="sc">~</span> bdrms <span class="sc">+</span> lotsize <span class="sc">+</span> sqrft, <span class="at">data =</span> hprice1, <span class="at">beta =</span> <span class="fl">0.3</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;  Orthogonalized Koenker beta-score test for heteroscedasticity (beta =</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;  0.3)</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; data:  price ~ bdrms + lotsize + sqrft</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; Qo = 3.2676, df = 3, p-value = 0.3522</span></span></code></pre></div>
+<p>This is the decision that the classical tests only reach once the
+three outliers are dropped, which says that their rejection was due to
+those three observations.</p>
+</div>
+</div>
+<div id="looking-at-the-whole-interval-of-beta" class="section level2">
+<h2>Looking at the whole interval of beta</h2>
+<p>A single value of <span class="math inline">\(\beta\)</span> is a
+choice, and a decision that holds along a whole interval is firmer than
+one taken at a point. The function <code>bspath()</code> computes the
+three statistics over a grid.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>camino <span class="ot">&lt;-</span> <span class="fu">bspath</span>(price <span class="sc">~</span> bdrms <span class="sc">+</span> lotsize <span class="sc">+</span> sqrft, <span class="at">data =</span> hprice1,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>                 <span class="at">beta =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="fl">0.75</span>, <span class="at">by =</span> <span class="fl">0.01</span>))</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>camino</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; beta-score test-statistics over a grid of 76 values of beta</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; Range of beta: 0 to 0.75 </span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; Degrees of freedom: 3 </span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; The minimum passes to another solution near beta = 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.19, 0.20, 0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29, 0.30, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.40, 0.41, 0.42, 0.43, 0.44, 0.45, 0.46, 0.47, 0.48, 0.49, 0.50, 0.51, 0.52, 0.53, 0.54, 0.55, 0.56, 0.57, 0.58, 0.59, 0.60, 0.61, 0.62, 0.63, 0.64, 0.65, 0.66, 0.67, 0.68, 0.69, 0.70, 0.71, 0.72, 0.73, 0.74, 0.75 </span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; Rejection of homoscedasticity at the 0.05 level:</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt;    Breusch-Pagan    at 9 of 76 values, from beta = 0 to 0.75 </span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt;    Koenker          at 8 of 76 values, from beta = 0 to 0.07 </span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt;    Orthog. Koenker  at 8 of 76 values, from beta = 0 to 0.07</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">plot</span>(camino)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" style="display: block; margin: auto;" /></p>
+<p>The dashed line is the 0.95 quantile of the chi-square distribution
+with the corresponding degrees of freedom, the threshold for
+rejection.</p>
+</div>
+<div id="several-solutions-of-the-estimating-equations" class="section level2">
+<h2>Several solutions of the estimating equations</h2>
+<p>For <span class="math inline">\(\beta &gt; 0\)</span> the weights are
+not a monotone function of the residuals, so the estimating equations
+may have more than one solution. The estimator is the solution with the
+smallest value of the objective function, and <code>bsfit()</code>
+returns all the solutions it finds.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>ajuste <span class="ot">&lt;-</span> <span class="fu">bsfit</span>(price <span class="sc">~</span> bdrms <span class="sc">+</span> lotsize <span class="sc">+</span> sqrft, <span class="at">data =</span> hprice1,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>                <span class="at">beta =</span> <span class="fl">0.3</span>, <span class="at">all.roots =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>ajuste</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; Restricted minimum density power divergence fit, beta = 0.3 </span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; Coefficients:</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; (Intercept)        bdrms      lotsize        sqrft  </span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt;  -31.942630    21.696544     0.009764     0.083552  </span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; sigma^2: 2012 </span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; Objective function: -0.909 </span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; Distinct solutions of the estimating equations found: 2</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="fu">vapply</span>(ajuste<span class="sc">$</span>roots, <span class="cf">function</span>(s) s<span class="sc">$</span>objective, <span class="fu">numeric</span>(<span class="dv">1</span>))</span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt; [1] -0.9089781 -0.8957673</span></span></code></pre></div>
+<p>When <span class="math inline">\(\beta\)</span> varies, the minimum
+can pass from one solution to another, and the curves jump. These
+discontinuities are real, and <code>plot()</code> leaves them open
+instead of joining them with a segment that the statistic never takes.
+The column <code>branch</code> of the path records them.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">table</span>(camino<span class="sc">$</span>branch)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co">#&gt; &lt; table of extent 0 &gt;</span></span></code></pre></div>
+<p>When two solutions have close values of the objective function, the
+decision can depend on which one is taken, and it is worth reporting the
+statistics at both.</p>
+</div>
+<div id="whites-version" class="section level2">
+<h2>White’s version</h2>
+<p>The variables driving the heteroscedasticity need not be the
+regressors. They can be given with a one sided formula,</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">bstest</span>(price <span class="sc">~</span> bdrms <span class="sc">+</span> lotsize <span class="sc">+</span> sqrft, <span class="sc">~</span> lotsize <span class="sc">+</span> sqrft,</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>       <span class="at">data =</span> hprice1, <span class="at">beta =</span> <span class="fl">0.3</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt;  Orthogonalized Koenker beta-score test for heteroscedasticity (beta =</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt;  0.3)</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; data:  price ~ bdrms + lotsize + sqrft</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a><span class="co">#&gt; Qo = 3.1051, df = 2, p-value = 0.2117</span></span></code></pre></div>
+<p>or built as the regressors, their squares and their cross-products,
+which gives White’s version of the test.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">bstest</span>(price <span class="sc">~</span> bdrms <span class="sc">+</span> lotsize <span class="sc">+</span> sqrft, <span class="at">data =</span> hprice1,</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>       <span class="at">beta =</span> <span class="fl">0.3</span>, <span class="at">white =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt;  Orthogonalized Koenker beta-score test for heteroscedasticity (beta =</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt;  0.3)</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; data:  price ~ bdrms + lotsize + sqrft</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt; Qo = 16.648, df = 9, p-value = 0.05452</span></span></code></pre></div>
+</div>
+<div id="which-value-of-beta" class="section level2">
+<h2>Which value of beta</h2>
+<p>Under normal errors the price of robustness is measured by the Pitman
+asymptotic relative efficiency, the factor by which the sample size has
+to be multiplied to reach the same local power as the classical
+test.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.005</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="fu">plot</span>(b, <span class="fu">bsare</span>(b), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">&quot;#2C6FBB&quot;</span>,</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="fu">expression</span>(beta), <span class="at">ylab =</span> <span class="st">&quot;Asymptotic relative efficiency&quot;</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="fu">points</span>(<span class="fl">0.2</span>, <span class="fu">bsare</span>(<span class="fl">0.2</span>), <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">col =</span> <span class="st">&quot;#2C6FBB&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" style="display: block; margin: auto;" /></p>
+<p>At <span class="math inline">\(\beta = 0.2\)</span> the efficiency is
+about 1.09, that is, nine per cent more observations. Under contaminated
+normal errors the ordering is reversed, and a moderate <span class="math inline">\(\beta\)</span> can need between about two and four
+and a half times fewer observations than the classical test.</p>
+<p>Values between 0.1 and 0.3 are recommended in practice, 0.1 when the
+errors may be asymmetric without outliers, and 0.3 when contamination is
+suspected. In any case, it is advisable to look at the statistics as
+functions of <span class="math inline">\(\beta\)</span>.</p>
+</div>
+<div id="reproducibility" class="section level2">
+<h2>Reproducibility</h2>
+<p>The estimator is searched for from several starting values, some of
+them random, so use <code>set.seed()</code> when an exactly reproducible
+result is needed.</p>
+</div>
+<div id="reference" class="section level2">
+<h2>Reference</h2>
+<p>Martin, N. (2023). Robust Breusch-Pagan and Koenker tests for
+heteroscedasticity under outliers and non-normal errors.
+arXiv:2301.07245.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

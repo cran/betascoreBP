@@ -1,0 +1,13 @@
+bibentry(
+  bibtype = "Misc",
+  key     = "martin2023bp",
+  title   = paste("Robust and efficient Breusch-Pagan test-statistic:",
+                  "an application of the beta-score Lagrange multipliers test",
+                  "for non-identically distributed individuals"),
+  author  = person(given = "Nirian", family = "Martin"),
+  year    = "2023",
+  note    = "arXiv:2301.07245",
+  doi     = "10.48550/arXiv.2301.07245",
+  url     = "https://arxiv.org/abs/2301.07245",
+  header  = "To cite betascoreBP or the tests it implements, please use:"
+)

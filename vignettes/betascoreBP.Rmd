@@ -1,0 +1,188 @@
+---
+title: "Robust Breusch-Pagan and Koenker tests for heteroscedasticity"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Robust Breusch-Pagan and Koenker tests for heteroscedasticity}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>",
+                      fig.width = 7, fig.height = 4.2, fig.align = "center")
+tiene.datos <- requireNamespace("wooldridge", quietly = TRUE)
+```
+
+```{r setup}
+library(betascoreBP)
+```
+
+## The problem
+
+The Breusch-Pagan test and its studentized version due to Koenker are among the
+most widely used diagnostics in applied econometrics. Both are built on the
+least squares residuals, and a few outlying observations can therefore lead to
+a spurious rejection of homoscedasticity, or hide the heteroscedasticity that
+is really there.
+
+This package replaces the least squares estimator by the restricted minimum
+density power divergence estimator, which downweights the observations with
+large residuals. A tuning parameter $\beta \ge 0$ controls the downweighting.
+The value $\beta = 0$ gives back the classical tests, and robustness increases
+with $\beta$, at the price of a moderate loss of efficiency under normal errors.
+
+## Three test-statistics
+
+| Function argument | Statistic | Asymptotic chi-square under |
+|---|---|---|
+| `"breusch-pagan"` | $R_{n,\beta}$ | normal errors |
+| `"koenker"` | $Q_n$ | symmetric errors |
+| `"orthogonalized"` | $Q_n^{\circ}$ | a general error distribution |
+
+The orthogonalized statistic is the default. It corrects the first order effect
+of the estimation of the regression coefficients, and it is the only one of the
+three whose size stays close to the nominal level under normal, contaminated and
+asymmetric errors.
+
+## The Housing Price Data
+
+The example is the Housing Price Data of Wooldridge, Example 8.4, with the
+price of a house explained by the number of bedrooms, the size of the lot and
+the size of the house.
+
+```{r, eval = tiene.datos}
+data("hprice1", package = "wooldridge")
+fit <- lm(price ~ bdrms + lotsize + sqrft, data = hprice1)
+plot(fitted(fit), residuals(fit), pch = 16, col = "grey40",
+     xlab = "Fitted values", ylab = "Residuals")
+abline(h = 0, lty = 2)
+```
+
+Three observations stand out, the ones numbered 42, 73 and 76 in the data set.
+
+### The classical tests
+
+With `beta = 0` the package returns the classical statistics, which reject
+homoscedasticity very clearly.
+
+```{r, eval = tiene.datos}
+bstest(price ~ bdrms + lotsize + sqrft, data = hprice1, beta = 0)
+```
+
+The three statistics are available together in the component `statistics`.
+
+```{r, eval = tiene.datos}
+bstest(price ~ bdrms + lotsize + sqrft, data = hprice1, beta = 0)$statistics
+```
+
+### The robust tests
+
+With `beta = 0.3` the decision is the opposite, and no observation has been
+deleted.
+
+```{r, eval = tiene.datos}
+set.seed(2026)
+bstest(price ~ bdrms + lotsize + sqrft, data = hprice1, beta = 0.3)
+```
+
+This is the decision that the classical tests only reach once the three
+outliers are dropped, which says that their rejection was due to those three
+observations.
+
+## Looking at the whole interval of beta
+
+A single value of $\beta$ is a choice, and a decision that holds along a whole
+interval is firmer than one taken at a point. The function `bspath()` computes
+the three statistics over a grid.
+
+```{r, eval = tiene.datos}
+set.seed(2026)
+camino <- bspath(price ~ bdrms + lotsize + sqrft, data = hprice1,
+                 beta = seq(0, 0.75, by = 0.01))
+camino
+```
+
+```{r, eval = tiene.datos}
+plot(camino)
+```
+
+The dashed line is the 0.95 quantile of the chi-square distribution with the
+corresponding degrees of freedom, the threshold for rejection.
+
+## Several solutions of the estimating equations
+
+For $\beta > 0$ the weights are not a monotone function of the residuals, so
+the estimating equations may have more than one solution. The estimator is the
+solution with the smallest value of the objective function, and `bsfit()`
+returns all the solutions it finds.
+
+```{r, eval = tiene.datos}
+set.seed(2026)
+ajuste <- bsfit(price ~ bdrms + lotsize + sqrft, data = hprice1,
+                beta = 0.3, all.roots = TRUE)
+ajuste
+vapply(ajuste$roots, function(s) s$objective, numeric(1))
+```
+
+When $\beta$ varies, the minimum can pass from one solution to another, and the
+curves jump. These discontinuities are real, and `plot()` leaves them open
+instead of joining them with a segment that the statistic never takes. The
+column `branch` of the path records them.
+
+```{r, eval = tiene.datos}
+table(camino$branch)
+```
+
+When two solutions have close values of the objective function, the decision
+can depend on which one is taken, and it is worth reporting the statistics at
+both.
+
+## White's version
+
+The variables driving the heteroscedasticity need not be the regressors. They
+can be given with a one sided formula,
+
+```{r, eval = tiene.datos}
+bstest(price ~ bdrms + lotsize + sqrft, ~ lotsize + sqrft,
+       data = hprice1, beta = 0.3)
+```
+
+or built as the regressors, their squares and their cross-products, which gives
+White's version of the test.
+
+```{r, eval = tiene.datos}
+bstest(price ~ bdrms + lotsize + sqrft, data = hprice1,
+       beta = 0.3, white = TRUE)
+```
+
+## Which value of beta
+
+Under normal errors the price of robustness is measured by the Pitman
+asymptotic relative efficiency, the factor by which the sample size has to be
+multiplied to reach the same local power as the classical test.
+
+```{r}
+b <- seq(0, 1, by = 0.005)
+plot(b, bsare(b), type = "l", lwd = 2, col = "#2C6FBB",
+     xlab = expression(beta), ylab = "Asymptotic relative efficiency")
+points(0.2, bsare(0.2), pch = 16, col = "#2C6FBB")
+```
+
+At $\beta = 0.2$ the efficiency is about `r round(bsare(0.2), 2)`, that is, nine
+per cent more observations. Under contaminated normal errors the ordering is
+reversed, and a moderate $\beta$ can need between about two and four and a half
+times fewer observations than the classical test.
+
+Values between 0.1 and 0.3 are recommended in practice, 0.1 when the errors may
+be asymmetric without outliers, and 0.3 when contamination is suspected. In any
+case, it is advisable to look at the statistics as functions of $\beta$.
+
+## Reproducibility
+
+The estimator is searched for from several starting values, some of them
+random, so use `set.seed()` when an exactly reproducible result is needed.
+
+## Reference
+
+Martin, N. (2023). Robust Breusch-Pagan and Koenker tests for heteroscedasticity
+under outliers and non-normal errors. arXiv:2301.07245.

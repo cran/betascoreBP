@@ -1,0 +1,38 @@
+Package: betascoreBP
+Type: Package
+Title: Robust Breusch-Pagan and Koenker Tests for Heteroscedasticity
+Version: 0.1.0
+Authors@R: person(given = "Nirian",
+                  family = "Martin",
+                  role = c("aut", "cre"),
+                  email = "nimartin@ucm.es",
+                  comment = c(ORCID = "0000-0003-4766-1909"))
+Description: Robust versions of the Breusch-Pagan and Koenker tests for
+    heteroscedasticity in linear regression models, based on the restricted
+    minimum density power divergence estimator. A tuning parameter beta >= 0
+    balances robustness and efficiency, the value beta = 0 giving the classical
+    tests. Three test-statistics are provided, the Breusch-Pagan beta-score
+    statistic, the Koenker beta-score statistic and an orthogonalized version
+    of the latter, which has the asymptotic chi-square distribution under the
+    null hypothesis for a general error distribution. The estimating equations
+    may have several solutions, so the estimator is computed from several
+    starting values and the test-statistics can be traced as functions of beta.
+    The methods are described in Martin (2023) <doi:10.48550/arXiv.2301.07245>.
+License: GPL (>= 3)
+Encoding: UTF-8
+Depends: R (>= 3.5.0)
+Imports: stats, graphics
+Suggests: testthat (>= 3.0.0), lmtest, wooldridge, AER, knitr,
+        rmarkdown
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1
+VignetteBuilder: knitr
+URL: https://github.com/NMA-NMA-NMA/betascoreBP
+BugReports: https://github.com/NMA-NMA-NMA/betascoreBP/issues
+NeedsCompilation: no
+Packaged: 2026-11-29 11:22:27 UTC; NMA
+Author: Nirian Martin [aut, cre] (ORCID:
+    <https://orcid.org/0000-0003-4766-1909>)
+Maintainer: Nirian Martin <nimartin@ucm.es>
+Repository: CRAN
+Date/Publication: 2026-12-23 19:30:10 UTC
